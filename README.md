@@ -79,8 +79,8 @@ npm update package-name --min-release-age-exclude=package-name
 ```
 
 Review the complete dependency diff: Composer bypasses the cooldown for the whole
-command, including newly resolved dependencies. Advisory and malware blocking and
-Vet trust checks remain active.
+command, including newly resolved dependencies. Advisory and malware blocking
+remain active.
 
 `composer test:audit` checks both `composer.lock` files and `package-lock.json` for known CVEs on demand. Dependabot alerts report new advisories for the lockfiles.
 
