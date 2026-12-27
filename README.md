@@ -86,6 +86,8 @@ remain active.
 
 ## Development
 
+[CONTRIBUTING.md](CONTRIBUTING.md) describes how a change gets from an idea to a merge, with or without an agent.
+
 The Debugbar is disabled by default. To enable it during development, set
 `DEBUGBAR_ENABLED=true` in your `.env`.
 

@@ -17,6 +17,8 @@
         "wayfinder-development",
         "inertia-vue-development",
         "tailwindcss-development",
-        "debug-using-debugbar"
+        "debug-using-debugbar",
+        "deliver-issue",
+        "write-spec"
     ]
 }

@@ -1,0 +1,42 @@
+name: Task
+description: One change that can be built and reviewed on its own.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is wrong or missing today, and for whom. Describe the problem, not the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance-criteria
+    attributes:
+      label: Acceptance criteria
+      description: Observable results that a test or a person can check. One per line.
+      placeholder: |
+        - [ ] Running a snippet that ... shows ...
+        - [ ] ... still works as before
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: What this change must not touch or solve.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Relevant files, a similar case in the codebase, decisions already made, constraints.
+    validations:
+      required: false
+  - type: textarea
+    id: open-questions
+    attributes:
+      label: Open questions
+      description: What is still undecided and who can answer it. The task is ready to build when nothing is left here.
+      placeholder: "- [ ] Should ... or ...? (@name) Suggested answer: ..."
+    validations:
+      required: false

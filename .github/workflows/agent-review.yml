@@ -1,0 +1,114 @@
+name: agent review
+
+# Reviews a pull request against its issue with the instructions in .claude/agents/reviewer.md.
+# Started by hand, because a workflow that uses secrets must not run on pull request, issue or
+# comment events (see CLAUDE.md, "GitHub Workflows").
+on:
+  workflow_dispatch:
+    inputs:
+      pull_request:
+        description: Number of the pull request to review
+        required: true
+        type: number
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.pull_request }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    # Holds the API key, so it gets no write permission and Claude gets no tool that runs
+    # commands or reaches the network. Nothing from the pull request is executed.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    outputs:
+      report: ${{ steps.claude.outputs.structured_output }}
+
+    steps:
+      - name: Checkout code
+        # The default branch: the reviewer's instructions and the project rules come from here,
+        # never from the pull request.
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - name: Collect the pull request
+        id: pull-request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PULL_REQUEST: ${{ inputs.pull_request }}
+        run: |
+          mkdir review
+          gh pr view "$PULL_REQUEST" --json title,body,baseRefOid,headRefOid,isCrossRepository > review/pull-request.json
+
+          if [ "$(jq -r .isCrossRepository review/pull-request.json)" != "false" ]; then
+            echo "::error::Pull requests from forks are not reviewed by this workflow."
+            exit 1
+          fi
+
+          gh pr diff "$PULL_REQUEST" > review/changes.diff
+
+          issues=$(gh pr view "$PULL_REQUEST" --json closingIssuesReferences --jq '.closingIssuesReferences[].number')
+          for issue in $issues; do
+            gh issue view "$issue" --json number,title,body > "review/issue-$issue.json"
+          done
+
+          echo "head=$(jq -r .headRefOid review/pull-request.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout the pull request's files for reading
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.pull-request.outputs.head }}
+          path: review/head
+          persist-credentials: false
+
+      - name: Review
+        id: claude
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ github.token }}
+          prompt: |
+            Read .claude/agents/reviewer.md and review a pull request by following it.
+
+            - review/pull-request.json: title, description, base and head commit
+            - review/changes.diff: the diff
+            - review/issue-*.json: the linked issues. Without one, review against the description and say so.
+            - review/head/: the repository with the change applied
+
+            You cannot run commands. List what would need a test run under what you could not verify.
+            Return the whole report as Markdown in `report`.
+          claude_args: |
+            --max-turns 40
+            --restricted
+            --strict-mcp-config
+            --tools "Read,Grep,Glob"
+            --json-schema '{"type":"object","properties":{"report":{"type":"string"}},"required":["report"]}'
+
+  comment:
+    # The only job that can write, and it runs neither Claude nor code from the pull request.
+    needs: review
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+
+    steps:
+      - name: Post the report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PULL_REQUEST: ${{ inputs.pull_request }}
+          REPORT: ${{ needs.review.outputs.report }}
+        run: |
+          jq -er .report <<< "$REPORT" > report.md
+          gh pr comment "$PULL_REQUEST" --body-file report.md

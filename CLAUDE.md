@@ -8,6 +8,13 @@
 - Run `composer test` and report each step's actual result. Name steps that failed or could not run, for example `test:browser` without Chromium, instead of reporting success.
 - Report pre-existing failures and environment blockers separately from failures the change introduced.
 
+## Shared Knowledge
+
+- Specs, answers and decisions live in the repository or the issue, not only in a chat, so that the next developer or agent finds them.
+- Use the terms in `GLOSSARY.md` in code, tests, issues, and pull requests. When a change adds or sharpens a domain term, update the glossary in the same pull request.
+- Read `docs/adr/` before changing something that looks odd on purpose. Add a record only for a decision that is hard to reverse, surprising without context, and the result of a real trade-off. Replace an outdated record with a new one that links to it; do not rewrite it.
+- Record how code is written here in `.ai/rules`. Do not repeat a fact in two of these places, and delete an entry that no longer holds.
+
 ## Pull Requests
 
 - Use `.github/pull_request_template.md` as the body, remove its prompts, and lead with the problem and the resulting behavior.
