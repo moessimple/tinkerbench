@@ -12,7 +12,7 @@ vi.mock('@/lib/output', async (importOriginal) => ({
 }));
 
 // Each kind card has its own test under feed/; here they are stubbed to a shell that echoes the
-// entry kind, its query sql (for sort assertions) and a navigate hook, so this test only proves
+// entry kind, its query sql or model (for sort assertions) and a navigate hook, so this test only proves
 // OutputFeed's dispatch, filter, sort, empty state and navigate re-emit.
 const { kindStub } = vi.hoisted(() => ({
     kindStub: (kind: string) => ({
@@ -20,6 +20,7 @@ const { kindStub } = vi.hoisted(() => ({
         emits: ['navigate'],
         template: `<article data-kind="${kind}">
             <span class="sql">{{ entry.sql }}</span>
+            <span class="model">{{ entry.model }}</span>
             <button class="nav" @click="$emit('navigate', entry.line)">nav</button>
         </article>`,
     }),
@@ -30,6 +31,7 @@ vi.mock('./feed/QueryCard.vue', () => ({ default: kindStub('query') }));
 vi.mock('./feed/LogCard.vue', () => ({ default: kindStub('log') }));
 vi.mock('./feed/ExceptionCard.vue', () => ({ default: kindStub('exception') }));
 vi.mock('./feed/NPlusOneCard.vue', () => ({ default: kindStub('n_plus_one') }));
+vi.mock('./feed/ModelCard.vue', () => ({ default: kindStub('model') }));
 vi.mock('./feed/ResultCard.vue', () => ({ default: kindStub('result') }));
 vi.mock('./feed/OutputCard.vue', () => ({ default: kindStub('output') }));
 
@@ -101,6 +103,34 @@ it('orders query entries slowest first when the slowest sort is set', () => {
         (el) => el.textContent,
     );
     expect(order).toEqual(['select 2', 'select 3', 'select 1']);
+});
+
+const model = (name: string, count: number): FeedEntry => ({
+    count,
+    kind: 'model',
+    line: null,
+    model: name,
+});
+
+function modelOrder(container: Element): (string | null)[] {
+    return [...container.querySelectorAll('.model')].map(
+        (el) => el.textContent,
+    );
+}
+
+it('orders model entries by their count, largest first, under the models filter', () => {
+    const { container } = renderFeed(
+        [model('User', 2), model('Post', 50), model('Tag', 5)],
+        { filter: 'model' },
+    );
+
+    expect(modelOrder(container)).toEqual(['Post', 'Tag', 'User']);
+});
+
+it('keeps model entries in execution order in the unfiltered feed', () => {
+    const { container } = renderFeed([model('User', 2), model('Post', 50)]);
+
+    expect(modelOrder(container)).toEqual(['User', 'Post']);
 });
 
 it('treats a non-query entry as zero duration under the slowest sort', () => {

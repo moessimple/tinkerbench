@@ -4,6 +4,7 @@ import DumpCard from './DumpCard.vue';
 import ExceptionCard from './ExceptionCard.vue';
 import HttpClientCard from './HttpClientCard.vue';
 import LogCard from './LogCard.vue';
+import ModelCard from './ModelCard.vue';
 import NPlusOneCard from './NPlusOneCard.vue';
 import OutputCard from './OutputCard.vue';
 import QueryCard from './QueryCard.vue';
@@ -32,6 +33,7 @@ export const FEED_KINDS: readonly FeedKind[] = [
     { kind: 'log', facet: 'Logs', component: LogCard },
     { kind: 'exception', facet: 'Exceptions', component: ExceptionCard },
     { kind: 'n_plus_one', facet: 'N+1', component: NPlusOneCard },
+    { kind: 'model', facet: 'Models', component: ModelCard },
     { kind: 'view', facet: 'Views', component: ViewCard },
     { kind: 'http_client', facet: 'HTTP', component: HttpClientCard },
     { kind: 'result', facet: null, component: ResultCard },

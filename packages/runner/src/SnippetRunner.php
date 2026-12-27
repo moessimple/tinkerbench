@@ -12,6 +12,7 @@ use Tinkerbench\Runner\Watchers\DumpWatcher;
 use Tinkerbench\Runner\Watchers\HttpClientWatcher;
 use Tinkerbench\Runner\Watchers\LazyLoadWatcher;
 use Tinkerbench\Runner\Watchers\LogWatcher;
+use Tinkerbench\Runner\Watchers\ModelWatcher;
 use Tinkerbench\Runner\Watchers\QueryWatcher;
 use Tinkerbench\Runner\Watchers\ViewWatcher;
 
@@ -43,6 +44,7 @@ class SnippetRunner
             FeedItemKind::Query->value => new QueryWatcher(),
             FeedItemKind::Log->value => new LogWatcher($valueRenderer),
             FeedItemKind::NPlusOne->value => new LazyLoadWatcher(),
+            FeedItemKind::Model->value => new ModelWatcher(),
             FeedItemKind::HttpClient->value => new HttpClientWatcher(),
             FeedItemKind::View->value => new ViewWatcher($valueRenderer),
         ];

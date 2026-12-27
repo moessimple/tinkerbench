@@ -21,10 +21,19 @@ function entryDurationMs(entry: FeedEntry): number {
     return entry.kind === 'query' ? entry.duration_ms : 0;
 }
 
+function entryCount(entry: FeedEntry): number {
+    return entry.kind === 'model' ? entry.count : 0;
+}
+
 const rows = computed(() => {
     const visible = props.items.filter(
         (entry) => props.filter === 'all' || entry.kind === props.filter,
     );
+
+    // The Models tab answers "what does this run load most", so its largest count comes first.
+    if (props.filter === 'model') {
+        return [...visible].sort((a, b) => entryCount(b) - entryCount(a));
+    }
 
     return props.sort === 'slowest'
         ? [...visible].sort((a, b) => entryDurationMs(b) - entryDurationMs(a))

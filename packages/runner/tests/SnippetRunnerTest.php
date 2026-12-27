@@ -642,6 +642,18 @@ it('detects an N+1 lazy load against a Laravel 12 fixture', function (): void {
         ->and($finding['count'])->toBe(3);
 });
 
+it('counts the hydrated models per class against a Laravel 12 fixture', function (): void {
+    $result = runSnippetSubprocessAgainst(fixtureTargetPath('laravel-12'), laravel12Preamble()."\n".<<<'PHP'
+    Widget::all();
+    Widget::query()->first();
+    PHP, ['model']);
+
+    expect($result['exitCode'])->toBe(0)
+        ->and($result['debug']['items'])->toHaveCount(1)
+        ->and($result['debug']['items'][0]['model'])->toBe(Widget::class)
+        ->and($result['debug']['items'][0]['count'])->toBe(4);
+});
+
 // In-process runs exercise run()'s own wiring against the Laravel 12 fixture. Like
 // bin/run-snippet.php, they load the target's vendor/autoload.php first, here into this PHPUnit
 // process, so the target must share this package's dependencies: the fixture runs the same

@@ -203,6 +203,16 @@ function querySummary(debug: SnippetDebugPayload): string {
     return `${counts.join(', ')} · ${debug.query_duration_str}`;
 }
 
+function modelSummary(debug: SnippetDebugPayload): string {
+    const models = debug.items.filter((item) => item.kind === 'model');
+    const hydrated = models.reduce((sum, item) => sum + item.count, 0);
+
+    return [
+        `${hydrated} ${hydrated === 1 ? 'model' : 'models'} hydrated`,
+        `${models.length} ${models.length === 1 ? 'class' : 'classes'}`,
+    ].join(' · ');
+}
+
 // A finished run whose feed is empty: distinct from the pre-run state (debug is still null there),
 // so the panel can confirm the run instead of looking like the button did nothing.
 const ranWithoutOutput = computed(
@@ -705,6 +715,12 @@ function toggleMaximize(): void {
                                 {{ option.label }}
                             </button>
                         </div>
+                    </div>
+                    <div
+                        v-if="debug && activeTab === 'model'"
+                        class="shrink-0 border-b border-line px-4 py-2 text-xs text-muted"
+                    >
+                        {{ modelSummary(debug) }}
                     </div>
                     <div
                         id="snippet-output"

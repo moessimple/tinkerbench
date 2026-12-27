@@ -13,6 +13,7 @@ export const WATCHERS: {
     { id: 'query', label: 'Queries', enabledByDefault: true },
     { id: 'log', label: 'Logs', enabledByDefault: true },
     { id: 'n_plus_one', label: 'N+1', enabledByDefault: true },
+    { id: 'model', label: 'Models', enabledByDefault: true },
     { id: 'view', label: 'Views', enabledByDefault: false },
     { id: 'http_client', label: 'HTTP', enabledByDefault: true },
 ];

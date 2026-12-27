@@ -43,6 +43,7 @@ export type FeedItem =
           model: string;
           relation: string;
       }
+    | { count: number; kind: 'model'; line: number | null; model: string }
     | {
           data_html: string;
           data_text: string;

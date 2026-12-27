@@ -10,6 +10,7 @@ use Throwable;
 use Tinkerbench\Runner\FeedItems\DumpFeedItem;
 use Tinkerbench\Runner\FeedItems\FeedItem;
 use Tinkerbench\Runner\FeedItems\HttpClientFeedItem;
+use Tinkerbench\Runner\FeedItems\ModelFeedItem;
 use Tinkerbench\Runner\FeedItems\NPlusOneFeedItem;
 use Tinkerbench\Runner\FeedItems\QueryFeedItem;
 use Tinkerbench\Runner\FeedItems\ResultFeedItem;
@@ -30,6 +31,13 @@ class SnippetRunRecorder
      * @var array<string, NPlusOneFeedItem>
      */
     private array $foldedNPlusOne = [];
+
+    /**
+     * Model class => the folded item counting its hydrations, so a class shows as one card.
+     *
+     * @var array<string, ModelFeedItem>
+     */
+    private array $foldedModels = [];
 
     private ?float $startedAt = null;
 
@@ -186,10 +194,22 @@ class SnippetRunRecorder
      * Stamps the snippet line on the item, then folds it into the run: an identical repeated query
      * is flagged as a duplicate (bindings are inlined into the SQL, so the same statement with
      * different bindings is an N+1 this flag deliberately ignores), and a repeated lazy load of the
-     * same relation increments the first finding's count instead of appending a second card.
+     * same relation increments the first finding's count instead of appending a second card. A
+     * repeated hydration of the same model class folds the same way, but before its line is
+     * resolved: a run can hydrate thousands of models, and a backtrace for each would slow it down.
      */
     private function append(FeedItem $item): void
     {
+        if ($item instanceof ModelFeedItem) {
+            if (isset($this->foldedModels[$item->model])) {
+                $this->foldedModels[$item->model]->count++;
+
+                return;
+            }
+
+            $this->foldedModels[$item->model] = $item;
+        }
+
         $item->line = $this->source->snippetLine();
 
         if ($item instanceof QueryFeedItem) {

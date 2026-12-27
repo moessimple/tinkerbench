@@ -14,4 +14,5 @@ enum FeedItemKind: string
     case Result = 'result';
     case View = 'view';
     case HttpClient = 'http_client';
+    case Model = 'model';
 }

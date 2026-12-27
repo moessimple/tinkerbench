@@ -4,6 +4,7 @@ import ExceptionCard from './ExceptionCard.vue';
 import HttpClientCard from './HttpClientCard.vue';
 import { FACET_KINDS, FEED_KINDS, rendererFor } from './kinds';
 import LogCard from './LogCard.vue';
+import ModelCard from './ModelCard.vue';
 import NPlusOneCard from './NPlusOneCard.vue';
 import OutputCard from './OutputCard.vue';
 import QueryCard from './QueryCard.vue';
@@ -16,6 +17,7 @@ it('maps every kind to its renderer', () => {
     expect(rendererFor('log')).toBe(LogCard);
     expect(rendererFor('exception')).toBe(ExceptionCard);
     expect(rendererFor('n_plus_one')).toBe(NPlusOneCard);
+    expect(rendererFor('model')).toBe(ModelCard);
     expect(rendererFor('view')).toBe(ViewCard);
     expect(rendererFor('http_client')).toBe(HttpClientCard);
     expect(rendererFor('result')).toBe(ResultCard);
@@ -42,6 +44,7 @@ it('keeps the facet-less Result and Output entries out of the facet list', () =>
         'log',
         'exception',
         'n_plus_one',
+        'model',
         'view',
         'http_client',
     ]);

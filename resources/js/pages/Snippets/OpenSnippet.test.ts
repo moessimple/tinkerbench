@@ -762,6 +762,7 @@ it('sends every default-on watcher by default', async () => {
         'query',
         'log',
         'n_plus_one',
+        'model',
         'http_client',
     ]);
 });
@@ -969,6 +970,41 @@ it('leaves the duplicates out of the query summary when there are none', async (
     );
 
     screen.getByText('1 query · 2.00 ms');
+});
+
+function modelItem(model: string, count: number): FeedItem {
+    return { count, kind: 'model', line: null, model };
+}
+
+it('sums up the hydrated models and their classes above the models facet', async () => {
+    render(OpenSnippet, { props });
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Run snippet' }));
+    capturedPost?.onSuccess({
+        output: '',
+        debug: payload({
+            items: [
+                modelItem('App\\Models\\User', 50),
+                modelItem('App\\Models\\Post', 12),
+            ],
+        }),
+    });
+    await fireEvent.click(await screen.findByRole('tab', { name: 'Models 2' }));
+
+    screen.getByText('62 models hydrated · 2 classes');
+});
+
+it('uses the singular in the model summary for a single hydrated model', async () => {
+    render(OpenSnippet, { props });
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Run snippet' }));
+    capturedPost?.onSuccess({
+        output: '',
+        debug: payload({ items: [modelItem('App\\Models\\User', 1)] }),
+    });
+    await fireEvent.click(await screen.findByRole('tab', { name: 'Models 1' }));
+
+    screen.getByText('1 model hydrated · 1 class');
 });
 
 it('tells the feed to sort queries by duration when slowest is picked', async () => {

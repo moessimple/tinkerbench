@@ -9,6 +9,7 @@ use Tinkerbench\Runner\FeedItems\DumpFeedItem;
 use Tinkerbench\Runner\FeedItems\ExceptionFeedItem;
 use Tinkerbench\Runner\FeedItems\HttpClientFeedItem;
 use Tinkerbench\Runner\FeedItems\LogFeedItem;
+use Tinkerbench\Runner\FeedItems\ModelFeedItem;
 use Tinkerbench\Runner\FeedItems\NPlusOneFeedItem;
 use Tinkerbench\Runner\FeedItems\QueryFeedItem;
 use Tinkerbench\Runner\SnippetRunRecorder;
@@ -169,6 +170,31 @@ it('does not let lazy-load folding touch the duplicate-query bookkeeping', funct
         ->and($items[1])->toBe(['kind' => 'n_plus_one', 'model' => 'Some\Fixture\Model', 'relation' => 'posts', 'count' => 2, 'line' => 99])
         ->and($items[2]['kind'])->toBe('query')
         ->and($items[2]['duplicate'])->toBeTrue();
+});
+
+it('folds repeated hydrations into one item per model class with a count', function (): void {
+    $recorder = runRecorder(function (callable $emit): void {
+        $emit(new ModelFeedItem('Some\Fixture\User'));
+        $emit(new ModelFeedItem('Some\Fixture\Post'));
+        $emit(new ModelFeedItem('Some\Fixture\User'));
+    });
+
+    expect($recorder->snapshot()['items'])->toBe([
+        ['kind' => 'model', 'model' => 'Some\Fixture\User', 'count' => 2, 'line' => 99],
+        ['kind' => 'model', 'model' => 'Some\Fixture\Post', 'count' => 1, 'line' => 99],
+    ]);
+});
+
+it('resolves the line only for the first hydration of a model class', function (): void {
+    $source = Mockery::mock(SourceLocator::class);
+    $source->shouldReceive('snippetLine')->once()->andReturn(3);
+
+    $recorder = runRecorder(function (callable $emit): void {
+        $emit(new ModelFeedItem('Some\Fixture\User'));
+        $emit(new ModelFeedItem('Some\Fixture\User'));
+    }, source: $source);
+
+    expect($recorder->snapshot()['items'][0]['line'])->toBe(3);
 });
 
 it('sums the query durations and counts the queries of a run', function (): void {

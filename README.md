@@ -21,10 +21,11 @@ A take on Laravel's [`tinker`](https://github.com/laravel/tinker), inspired by [
 * Command palette (`⌘P`) to jump between snippets and projects, similar to an editor's quick open.
 * An editor with PHP syntax highlighting, autosave, and a run shortcut (`⌘Enter`).
 * PHP autocompletion, hover documentation, and signature help for the target project's own code.
-* A single chronological feed of everything a run touched, each entry its own card in execution order. Every project gets dumps, return values, exceptions, and standard output. A Laravel 12 or newer project also gets database queries, log entries, N+1 warnings, outgoing HTTP requests (including each redirect), and optional view-rendering traces.
+* A single chronological feed of everything a run touched, each entry its own card in execution order. Every project gets dumps, return values, exceptions, and standard output. A Laravel 12 or newer project also gets database queries, log entries, N+1 warnings, hydrated Eloquent models, outgoing HTTP requests (including each redirect), and optional view-rendering traces.
 * Filter the feed by kind with live counts, and click a card to jump the editor to the line that produced it.
 * Output rendering adapts to the value: `dump()`/`dd()` use Symfony's interactive VarDumper, JSON is syntax highlighted, and HTML renders in a sandboxed frame.
 * Query cards pretty-print their SQL and flag it when slow (100 ms or more) or repeated. The Queries tab sums up the query count, duplicates, and total query time, and sorts slowest first when you need to.
+* The Models tab shows how many Eloquent models a run hydrated, in total and per class, largest first.
 * The duration and memory usage of a run sit above the feed. The Timeline tab splits the snippet's own time into database, HTTP, and code time, so you can see where a slow run spends its time. Booting is how long your project takes to start, so it runs higher than in a web request.
 * Every card has a button to copy its contents.
 * Light and dark theme, switchable from the sidebar, following your system preference by default.
@@ -33,7 +34,7 @@ A take on Laravel's [`tinker`](https://github.com/laravel/tinker), inspired by [
 
 * [Laravel Herd](https://herd.laravel.com) with PHP 8.5 and Composer 2.11 or newer and npm 11.17 or newer available. Herd bundles PHP, Composer, and Node.
 * Target projects need PHP 8.2 or newer. Pin a project's PHP version with `herd isolate` if needed.
-* The database query, log entry, N+1 warning, HTTP request, and view-rendering cards need a Laravel 12 or newer target. Every other PHP project still produces dumps, return values, exceptions, and standard output.
+* The database query, log entry, N+1 warning, model, HTTP request, and view-rendering cards need a Laravel 12 or newer target. Every other PHP project still produces dumps, return values, exceptions, and standard output.
 
 ## Installation
 
