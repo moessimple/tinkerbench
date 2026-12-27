@@ -13,7 +13,7 @@ The team rules in `CLAUDE.md` apply. The steps run in this order, and a step tha
 
 ## 1. Check the requirement
 
-Read the issue with `gh api repos/{owner}/{repo}/issues/<number>` and its comments with `.../issues/<number>/comments`. Stop and tell the user when:
+Read the issue with `gh api repos/{owner}/{repo}/issues/<number>` and its comments with `.../issues/<number>/comments?per_page=100`. Stop and tell the user when:
 
 - the acceptance criteria are missing or cannot be checked. Suggest `/write-spec`.
 - it has open questions, in the text or in unanswered comments. Name who should answer.

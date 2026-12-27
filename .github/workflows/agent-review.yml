@@ -57,9 +57,9 @@ jobs:
 
           gh pr diff "$PULL_REQUEST" > review/changes.diff
 
-          issues=$(gh pr view "$PULL_REQUEST" --json closingIssuesReferences --jq '.closingIssuesReferences[].number')
+          issues=$(gh pr view "$PULL_REQUEST" --json closingIssuesReferences --jq '.closingIssuesReferences[].url')
           for issue in $issues; do
-            gh issue view "$issue" --json number,title,body > "review/issue-$issue.json"
+            gh issue view "$issue" --json number,title,body > "review/issue-${issue##*/}.json"
           done
 
           echo "head=$(jq -r .headRefOid review/pull-request.json)" >> "$GITHUB_OUTPUT"
