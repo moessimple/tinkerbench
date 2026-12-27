@@ -20,36 +20,36 @@
         "test:types": "vue-tsc --noEmit"
     },
     "devDependencies": {
-        "@inertiajs/vite": "^3.11.0",
-        "@laravel/vite-plugin-wayfinder": "^0.1.11",
+        "@inertiajs/vite": "^3.12.0",
+        "@laravel/vite-plugin-wayfinder": "^0.1.15",
         "@tailwindcss/vite": "^4.3.5",
         "@testing-library/vue": "^8.1.0",
-        "@types/node": "^26.6.11",
-        "@vitejs/plugin-vue": "^6.1.1",
+        "@types/node": "^26.6.12",
+        "@vitejs/plugin-vue": "^6.1.2",
         "@vitest/coverage-v8": "^5.1.0",
         "concurrently": "^10.1.0",
         "fontaine": "^0.8.2",
-        "jsdom": "^31.0.1",
-        "laravel-vite-plugin": "^3.2.1",
-        "playwright": "^1.65.2",
+        "jsdom": "^31.3.0",
+        "laravel-vite-plugin": "^3.2.2",
+        "playwright": "~1.65.2",
         "tailwindcss": "^4.1.1",
         "typescript": "^5.9.3",
-        "vite": "npm:@voidzero-dev/vite-plus-core@^8.4.0",
-        "vite-plus": "^1.9.0",
+        "vite": "npm:@voidzero-dev/vite-plus-core@^8.4.5000",
+        "vite-plus": "^1.12.0",
         "vitest": "^5.1.2",
-        "vue-tsc": "^3.3.14"
+        "vue-tsc": "^3.4.4"
     },
     "dependencies": {
-        "@inertiajs/vue3": "^3.11.0",
+        "@inertiajs/vue3": "^3.12.0",
         "intelephense": "^1.18.5",
         "monaco-editor": "^0.57.0",
-        "sql-formatter": "^15.10.0",
-        "vscode-ws-jsonrpc": "^4.0.3",
-        "vue": "^3.5.47",
-        "ws": "^8.23.1"
+        "sql-formatter": "^15.10.1",
+        "vscode-ws-jsonrpc": "^4.1.0",
+        "vue": "^3.5.48",
+        "ws": "^8.23.4"
     },
     "optionalDependencies": {
-        "@laravel/multiplex": "^0.4.5",
+        "@laravel/multiplex": "^0.4.6",
         "@tailwindcss/oxide-linux-x64-gnu": "^4.0.1",
         "lightningcss-linux-x64-gnu": "^1.29.1"
     },
